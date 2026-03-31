@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Darshika</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #f9c6d0;
+    --pink-deep: #f0a0b8;
+    --purple: #9b59b6;
+    --purple-light: #c39bd3;
+    --purple-deep: #7d3c98;
+    --text: #3d1a55;
+    --text-soft: #7b5e8a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #ede7f6 100%);
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .petals { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+  .petal { position: absolute; opacity: 0.4; animation: floatDown linear infinite; }
+  @keyframes floatDown { 0%{transform:translateY(-40px) rotate(0deg);opacity:0} 10%{opacity:0.4} 90%{opacity:0.4} 100%{transform:translateY(110vh) rotate(360deg);opacity:0} }
+
+  .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
+  .screen.active { opacity: 1; pointer-events: all; }
+
+  .card { background: linear-gradient(160deg, #fde8f0 0%, #f3e5f5 100%); border-radius: 28px; padding: 36px 28px; width: 90%; max-width: 360px; box-shadow: 0 12px 48px rgba(155,89,182,0.18); position: relative; border: 1.5px solid rgba(195,155,211,0.3); }
+
+  .nav-dots { display: flex; gap: 5px; justify-content: center; margin-top: 18px; }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple-light); opacity: 0.4; transition: all 0.3s; }
+  .nav-dot.active { background: var(--purple); opacity: 1; width: 14px; border-radius: 4px; }
+
+  .btn-next { background: linear-gradient(135deg, var(--purple), var(--purple-deep)); color: white; border: none; border-radius: 50px; padding: 12px 28px; font-size: 0.9rem; font-family: 'DM Sans', sans-serif; cursor: pointer; font-weight: 500; box-shadow: 0 4px 16px rgba(125,60,152,0.3); transition: transform 0.2s; margin-top: 20px; }
+  .btn-next:hover { transform: translateY(-2px); }
+
+  /* LOADING */
+  #screen-loading .card { text-align: center; padding: 48px 32px; }
+  .loading-cake { font-size: 3rem; animation: bounce 1.2s ease-in-out infinite; line-height: 1.2; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .loading-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; font-style: italic; color: var(--purple-deep); margin: 16px 0 6px; }
+  .loading-sub { font-size: 0.82rem; color: var(--text-soft); margin-bottom: 24px; }
+  .progress-bar-bg { background: rgba(155,89,182,0.15); border-radius: 50px; height: 7px; overflow: hidden; margin: 0 auto 10px; width: 80%; }
+  .progress-bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--pink-deep), var(--purple)); width: 0%; transition: width 0.1s linear; }
+  .progress-pct { font-size: 0.75rem; color: var(--text-soft); }
+
+  /* WELCOME */
+  #screen-welcome .card { text-align: center; }
+  .welcome-from { font-size: 0.78rem; color: var(--text-soft); margin-bottom: 6px; }
+  .welcome-title { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 700; color: var(--purple-deep); line-height: 1.2; margin-bottom: 4px; }
+  .welcome-sub { font-size: 0.82rem; color: var(--text-soft); margin-bottom: 16px; }
+  .welcome-img-box { background: linear-gradient(135deg, #f8c8d8, #e8c4f0); border-radius: 18px; padding: 20px; margin: 0 auto 12px; width: 130px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+  .welcome-tap { font-size: 0.78rem; color: var(--text-soft); margin-bottom: 4px; }
+
+  /* LETTER */
+  #screen-letter .card { padding: 28px 24px; }
+  .section-header { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--purple-deep); margin-bottom: 4px; }
+  .section-sub { font-size: 0.75rem; color: var(--text-soft); margin-bottom: 14px; }
+  .letter-body-wrap { background: rgba(255,255,255,0.8); border-radius: 16px; padding: 16px; max-height: 260px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--purple-light) transparent; }
+  .letter-body-wrap::-webkit-scrollbar { width: 4px; }
+  .letter-body-wrap::-webkit-scrollbar-thumb { background: var(--purple-light); border-radius: 4px; }
+  .letter-para { font-size: 0.82rem; line-height: 1.7; color: var(--text); margin-bottom: 10px; }
+  .letter-sign { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: var(--purple-deep); margin-top: 10px; text-align: right; }
+
+  /* CAKE */
+  #screen-cake .card { text-align: center; }
+  .cake-canvas-wrap { background: rgba(255,255,255,0.8); border-radius: 16px; padding: 10px; margin: 0 auto; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: crosshair; }
+  #cakeCanvas { border-radius: 10px; touch-action: none; }
+  .cake-hint { font-size: 0.74rem; color: var(--text-soft); font-style: italic; margin-top: 10px; }
+  .cake-cut-msg { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: var(--purple-deep); margin-top: 8px; min-height: 28px; opacity: 0; transition: opacity 0.5s; }
+  .cake-cut-msg.show { opacity: 1; }
+
+  /* SONGS */
+  #screen-songs .card { padding: 24px 22px; }
+  .song-card { background: rgba(255,255,255,0.85); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; border: 1.5px solid rgba(195,155,211,0.25); transition: transform 0.2s, box-shadow 0.2s; }
+  .song-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(155,89,182,0.12); }
+  .song-top { display: flex; align-items: center; gap: 10px; }
+  .song-info { flex: 1; min-width: 0; }
+  .song-name { font-weight: 600; font-size: 0.88rem; color: var(--text); }
+  .song-reason { font-size: 0.72rem; color: var(--text-soft); margin-top: 2px; }
+  .song-play-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--purple-deep));
+    border: none; cursor: pointer; color: white; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 3px 10px rgba(125,60,152,0.3);
+  }
+  .song-play-btn:hover { transform: scale(1.1); }
+  .song-play-btn.playing { background: linear-gradient(135deg, #e74c3c, #c0392b); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+  /* Audio progress bar inside song card */
+  .audio-bar-wrap { margin-top: 10px; display: none; }
+  .audio-bar-wrap.show { display: block; }
+  .audio-time-row { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-soft); margin-bottom: 4px; }
+  .audio-bar-bg { background: rgba(155,89,182,0.15); border-radius: 50px; height: 5px; cursor: pointer; position: relative; }
+  .audio-bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--pink-deep), var(--purple)); width: 0%; transition: width 0.3s linear; pointer-events: none; }
+
+  .songs-note { font-size: 0.72rem; color: var(--text-soft); font-style: italic; text-align: center; margin-top: 4px; }
+
+  /* QUALITIES */
+  #screen-qualities .card { padding: 24px 22px; }
+  .qual-list { display: flex; flex-direction: column; gap: 9px; max-height: 290px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--purple-light) transparent; }
+  .qual-list::-webkit-scrollbar { width: 3px; }
+  .qual-list::-webkit-scrollbar-thumb { background: var(--purple-light); border-radius: 4px; }
+  .qual-item { background: rgba(255,255,255,0.8); border-radius: 14px; padding: 11px 14px; display: flex; align-items: flex-start; gap: 10px; border: 1.5px solid rgba(195,155,211,0.2); transition: transform 0.2s; }
+  .qual-item:hover { transform: translateX(4px); }
+  .qual-emoji { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+  .qual-name { font-weight: 600; font-size: 0.85rem; color: var(--text); }
+  .qual-desc { font-size: 0.72rem; color: var(--text-soft); margin-top: 2px; line-height: 1.5; }
+
+  /* CLOSURE */
+  #screen-closure .card { padding: 28px 24px; }
+  .closure-date { font-size: 0.78rem; color: var(--purple); font-weight: 600; margin-bottom: 10px; }
+  .closure-name { font-family: 'Dancing Script', cursive; font-size: 1.4rem; color: var(--purple-deep); margin-bottom: 12px; }
+  .closure-body { background: rgba(255,255,255,0.8); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .closure-para { font-size: 0.82rem; line-height: 1.7; color: var(--text); margin-bottom: 8px; }
+  .closure-sign { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: var(--purple-deep); text-align: right; margin-top: 8px; }
+  .seal-btn { background: linear-gradient(135deg, var(--purple), var(--purple-deep)); color: white; border: none; border-radius: 50px; padding: 13px 32px; font-size: 0.9rem; font-family: 'DM Sans', sans-serif; cursor: pointer; font-weight: 500; box-shadow: 0 4px 16px rgba(125,60,152,0.3); transition: transform 0.2s; display: block; margin: 0 auto 10px; }
+  .seal-btn:hover { transform: scale(1.04); }
+  .closure-made { font-size: 0.72rem; color: var(--text-soft); text-align: center; }
+
+  /* CONFETTI */
+  .confetti-piece { position: fixed; pointer-events: none; z-index: 999; animation: confettiFall 3s ease-in forwards; }
+  @keyframes confettiFall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+  /* SEALED */
+  .sealed-overlay { position: fixed; inset: 0; z-index: 200; background: linear-gradient(135deg, rgba(125,60,152,0.96), rgba(155,89,182,0.96)); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.6s; text-align: center; padding: 40px; }
+  .sealed-overlay.show { opacity: 1; pointer-events: all; }
+  .sealed-heart { font-size: 4rem; animation: heartBeat 1.2s ease-in-out infinite; margin-bottom: 20px; }
+  @keyframes heartBeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+  .sealed-msg { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: white; margin-bottom: 10px; }
+  .sealed-sub { font-size: 0.9rem; color: rgba(255,255,255,0.85); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="petals" id="petals"></div>
+
+<!-- SCREEN 1: LOADING -->
+<div class="screen active" id="screen-loading">
+  <div class="card">
+    <div class="loading-cake">🎂</div>
+    <div class="loading-title">Something Special</div>
+    <div class="loading-sub">is being prepared for you...</div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+    <div class="progress-pct" id="progressPct">0%</div>
+  </div>
+</div>
+
+<!-- SCREEN 2: WELCOME -->
+<div class="screen" id="screen-welcome">
+  <div class="card">
+    <div class="welcome-from">Hey Darshika(cutie), I have made something special for you...</div>
+    <div class="welcome-title">Happy Birthday<br>Darshika! 🎂</div>
+    <div class="welcome-sub">A little celebration of the amazing person you are.</div>
+    <div class="welcome-img-box">🎂 🎉 ✨</div>
+    <div class="welcome-tap">Tap below when you're ready ✨</div>
+    <div style="text-align:center;"><button class="btn-next" onclick="goTo('screen-letter')">Let's Go ✨</button></div>
+    <div class="nav-dots" id="dots-welcome"></div>
+  </div>
+</div>
+
+<!-- SCREEN 3: LETTER -->
+<div class="screen" id="screen-letter">
+  <div class="card">
+    <div class="section-header">📝 A Birthday Note</div>
+    <div class="section-sub">Because today is your special day</div>
+    <div class="letter-body-wrap">
+      <div class="letter-para">Hey Darshika! 🎂</div>
+      <div class="letter-para">Happy Birthday! 🎉</div>
+      <div class="letter-para">I just wanted to take a moment to tell you how glad I am that you're in my life. Having you as my best friend is honestly one of the best things that's happened to me, and today feels like the perfect day to say that out loud.</div>
+      <div class="letter-para">You have this incredible way of making everything around you a little brighter. The way you listen without judging, the way you laugh at the most random things, the way you actually care about people — it's rare, Darshika. Genuinely rare. Not everyone gets to have a person like you in their corner, and I don't take that for granted.</div>
+      <div class="letter-para">I love how real you are. You never pretend to be something you're not, and that kind of honesty is something I deeply respect. You're also one of the most thoughtful people I know — you notice things, you remember things, and you show up. That means more than you probably realize.</div>
+      <div class="letter-para">Today's your day, and I hope it's as wonderful as you are. I hope you get all the love, cake, and happiness you deserve — because trust me, you deserve a lot.</div>
+      <div class="letter-para">Here's to you, to your amazing self, and to many more years of this friendship. 🥂</div>
+      <div class="letter-para">Happy Birthday again! Wishing you nothing but the best, always.</div>
+      <div class="letter-sign">Your best friend, Tanmay 😊</div>
+    </div>
+    <div style="text-align:center;"><button class="btn-next" onclick="goTo('screen-cake')">Keep Going ✨</button></div>
+    <div class="nav-dots" id="dots-letter"></div>
+  </div>
+</div>
+
+<!-- SCREEN 4: CAKE -->
+<div class="screen" id="screen-cake">
+  <div class="card">
+    <div class="section-header">🎂 Time to Cut the Cake!</div>
+    <div class="section-sub">Draw a line through the cake to cut it</div>
+    <div class="cake-canvas-wrap">
+      <canvas id="cakeCanvas" width="180" height="180"></canvas>
+    </div>
+    <div class="cake-hint">Swipe down(draw a slanting line over the cake) with the silver knife ✨</div>
+    <div class="cake-cut-msg" id="cakeCutMsg">🎉 You cut the cake! Happy Birthday! 🎂</div>
+    <div style="text-align:center;"><button class="btn-next" id="cakeNextBtn" onclick="goTo('screen-songs')" style="opacity:0.4;pointer-events:none;">Next ✨</button></div>
+    <div class="nav-dots" id="dots-cake"></div>
+  </div>
+</div>
+
+<!-- SCREEN 5: SONGS -->
+<div class="screen" id="screen-songs">
+  <div class="card">
+    <div class="section-header">🎵 Songs for Your Birthday</div>
+    <div class="section-sub">In my voice, just for you 🎤</div>
+
+    <!--
+    ============================================================
+      HOW TO ADD YOUR VOICE MP3 FILES:
+      1. Put your MP3 files in the SAME folder as this HTML file
+      2. Name them:  voice1.mp3 / voice2.mp3 / voice3.mp3
+         (or change the src below to match your filenames)
+      3. Change the song names and reasons below too!
+    ============================================================
+    -->
+
+    <!-- SONG 1 — change src to your file name, e.g. voice1.mp3 -->
+    <div class="song-card">
+      <div class="song-top">
+        <div style="font-size:1.2rem">🎵</div>
+        <div class="song-info">
+          <div class="song-name">Agar Tum Sath ho </div><!-- ← CHANGE THIS -->
+          <div class="song-reason">Your favourite song 💜</div><!-- ← CHANGE THIS -->
+        </div>
+        <button class="song-play-btn" id="btn1" onclick="togglePlay(1)" title="Play">▶</button>
+      </div>
+      <div class="audio-bar-wrap" id="bar1">
+        <div class="audio-time-row"><span id="cur1">0:00</span><span id="dur1">0:00</span></div>
+        <div class="audio-bar-bg" onclick="seekAudio(1, event)"><div class="audio-bar-fill" id="fill1"></div></div>
+      </div>
+      <audio id="audio1" src="Agar tum sath ho.mp3" preload="metadata"></audio><!-- ← FILE NAME HERE -->
+    </div>
+
+    <!-- SONG 2 — change src to your file name, e.g. voice2.mp3 -->
+    <div class="song-card">
+      <div class="song-top">
+        <div style="font-size:1.2rem">🎵</div>
+        <div class="song-info">
+          <div class="song-name">So
+          Die With a smile</div><!-- ← CHANGE THIS -->
+          <div class="song-reason">The one you love to hear. 🌸</div><!-- ← CHANGE THIS -->
+        </div>
+        <button class="song-play-btn" id="btn2" onclick="togglePlay(2)" title="Play">▶</button>
+      </div>
+      <div class="audio-bar-wrap" id="bar2">
+        <div class="audio-time-row"><span id="cur2">0:00</span><span id="dur2">0:00</span></div>
+        <div class="audio-bar-bg" onclick="seekAudio(2, event)"><div class="audio-bar-fill" id="fill2"></div></div>
+      </div>
+      <audio id="audio2" src="Die with a smile.mp3" preload="metadata"></audio><!-- ← FILE NAME HERE -->
+    </div>
+
+    <div class="songs-note">Pick one &amp; enjoy 🎧</div>
+    <div style="text-align:center;"><button class="btn-next" onclick="goTo('screen-qualities')">Next ✨</button></div>
+    <div class="nav-dots" id="dots-songs"></div>
+  </div>
+</div>
+
+<!-- SCREEN 6: QUALITIES -->
+<div class="screen" id="screen-qualities">
+  <div class="card">
+    <div class="section-header">💜 Things I Love About You</div>
+    <div class="section-sub">Just a few of many reasons you're amazing</div>
+    <div class="qual-list">
+      <div class="qual-item">
+        <div class="qual-emoji">💛</div>
+        <div>
+          <div class="qual-name">Caring</div>
+          <div class="qual-desc">You have a heart that notices when someone's not okay even before they say a word. The way you care for people is truly rare and beautiful.</div>
+        </div>
+      </div>
+      <div class="qual-item">
+        <div class="qual-emoji">🧠</div>
+        <div>
+          <div class="qual-name">Smart</div>
+          <div class="qual-desc">Your mind works in ways that never stop impressing me. You think deep, you speak wise, and somehow you always know exactly what to say.</div>
+        </div>
+      </div>
+      <div class="qual-item">
+        <div class="qual-emoji">🎵</div>
+        <div>
+          <div class="qual-name">Good Singer</div>
+          <div class="qual-desc">When you sing, everything just stops for a moment — because your voice has that kind of magic. It doesn't just sound good, it genuinely feels good.</div>
+        </div>
+      </div>
+      <div class="qual-item">
+        <div class="qual-emoji">😄</div>
+        <div>
+          <div class="qual-name">Effortlessly Fun</div>
+          <div class="qual-desc">Life is just more enjoyable when you're around. You bring this natural energy that turns even the most boring moments into something worth remembering.</div>
+        </div>
+      </div>
+      <div class="qual-item">
+        <div class="qual-emoji">🌀</div>
+        <div>
+          <div class="qual-name">Overthinker</div>
+          <div class="qual-desc">Your mind never really clocks out, does it? But that beautiful chaos in your head is what makes you so deeply thoughtful and wonderfully you.</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;"><button class="btn-next" onclick="goTo('screen-closure')">Next ✨</button></div>
+    <div class="nav-dots" id="dots-qualities"></div>
+  </div>
+</div>
+
+<!-- SCREEN 7: CLOSURE -->
+<div class="screen" id="screen-closure">
+  <div class="card">
+    <div class="section-header">Thought 🎂</div>
+    <div class="closure-date">April 12, 2026</div>
+    <div class="closure-name">Hey Darshika,</div>
+    <div class="closure-body">
+      <div class="closure-para">Thank you for being the kind of person who makes ordinary days feel special. Your kindness, your realness, and your presence mean more than words can capture.</div>
+      <div class="closure-para">This little corner of the internet exists just to remind you how valued and loved you are.</div>
+      <div class="closure-para">On your birthday and every day after, I hope life gives you back everything beautiful that you give to others.</div>
+      <div class="closure-para">Happy Birthday! 🎂 ✨</div>
+      <div class="closure-sign">Made with 💜 by me, just for you.</div>
+    </div>
+    <button class="seal-btn" onclick="sealIt()">Seal It 💌</button>
+    <div class="closure-made">Made with love for you.✨</div>
+    <div class="nav-dots" id="dots-closure"></div>
+  </div>
+</div>
+
+<!-- SEALED OVERLAY -->
+<div class="sealed-overlay" id="sealedOverlay">
+  <div class="sealed-heart">💜</div>
+  <div class="sealed-msg">Happy Birthday, Darshika!</div>
+
+</div>
+
+<script>
+(function() {
+  // PETALS
+  var symbols = ['✨','🌸','💜','🌺','⭐','💫','🩷'];
+  var container = document.getElementById('petals');
+  for (var i = 0; i < 16; i++) {
+    var p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.animationDuration = (5 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.fontSize = (0.7 + Math.random() * 0.8) + 'rem';
+    container.appendChild(p);
+  }
+
+  // SCREEN NAV
+  var screenOrder = ['screen-loading','screen-welcome','screen-letter','screen-cake','screen-songs','screen-qualities','screen-closure'];
+  function buildDots(containerId, currentScreen) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    for (var i = 1; i < screenOrder.length; i++) {
+      var d = document.createElement('div');
+      d.className = 'nav-dot' + (screenOrder[i] === currentScreen ? ' active' : '');
+      el.appendChild(d);
+    }
+  }
+  window.goTo = function(screenId) {
+    // Stop all audio when navigating
+    [1,2,3].forEach(function(n) { stopAudio(n); });
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    document.getElementById(screenId).classList.add('active');
+    var dotsMap = { 'screen-welcome':'dots-welcome','screen-letter':'dots-letter','screen-cake':'dots-cake','screen-songs':'dots-songs','screen-qualities':'dots-qualities','screen-closure':'dots-closure' };
+    if (dotsMap[screenId]) buildDots(dotsMap[screenId], screenId);
+    if (screenId === 'screen-cake') initCake();
+  };
+
+  // LOADING
+  var pct = 0;
+  var fill = document.getElementById('progressFill');
+  var pctEl = document.getElementById('progressPct');
+  var loadInterval = setInterval(function() {
+    pct += Math.random() * 4 + 1;
+    if (pct >= 100) { pct = 100; clearInterval(loadInterval); setTimeout(function(){ goTo('screen-welcome'); }, 500); }
+    fill.style.width = pct + '%';
+    pctEl.textContent = Math.floor(pct) + '%';
+  }, 80);
+
+  // CAKE
+  var cakeInited = false, cakeCut = false;
+  function initCake() {
+    if (cakeInited) return;
+    cakeInited = true;
+    var canvas = document.getElementById('cakeCanvas');
+    var ctx = canvas.getContext('2d');
+    drawCake(ctx);
+    var drawing = false, lastX = 0, lastY = 0, cutLine = [];
+    function getPos(e) {
+      var rect = canvas.getBoundingClientRect();
+      var sx = canvas.width/rect.width, sy = canvas.height/rect.height;
+      if (e.touches) return {x:(e.touches[0].clientX-rect.left)*sx, y:(e.touches[0].clientY-rect.top)*sy};
+      return {x:(e.clientX-rect.left)*sx, y:(e.clientY-rect.top)*sy};
+    }
+    function startDraw(e) { e.preventDefault(); drawing=true; cutLine=[]; var p=getPos(e); lastX=p.x; lastY=p.y; cutLine.push(p); }
+    function doDraw(e) {
+      e.preventDefault(); if(!drawing) return;
+      var p=getPos(e);
+      ctx.beginPath(); ctx.moveTo(lastX,lastY); ctx.lineTo(p.x,p.y);
+      ctx.strokeStyle='rgba(255,255,255,0.95)'; ctx.lineWidth=3; ctx.lineCap='round'; ctx.stroke();
+      lastX=p.x; lastY=p.y; cutLine.push(p);
+    }
+    function endDraw() {
+      if(!drawing) return; drawing=false;
+      if(!cakeCut && cutLine.length>5) {
+        var dy=cutLine[cutLine.length-1].y-cutLine[0].y;
+        if(dy>25) {
+          cakeCut=true;
+          setTimeout(function(){
+            document.getElementById('cakeCutMsg').classList.add('show');
+            var btn=document.getElementById('cakeNextBtn');
+            btn.style.opacity='1'; btn.style.pointerEvents='auto';
+            launchConfetti();
+          }, 300);
+        }
+      }
+    }
+    canvas.addEventListener('mousedown',startDraw);
+    canvas.addEventListener('mousemove',doDraw);
+    canvas.addEventListener('mouseup',endDraw);
+    canvas.addEventListener('touchstart',startDraw,{passive:false});
+    canvas.addEventListener('touchmove',doDraw,{passive:false});
+    canvas.addEventListener('touchend',endDraw);
+  }
+
+  function drawCake(ctx) {
+    var bg=ctx.createRadialGradient(90,90,10,90,90,90);
+    bg.addColorStop(0,'#fce8f4'); bg.addColorStop(1,'#e8d0f0');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,180,180);
+    ctx.beginPath(); ctx.ellipse(90,155,65,10,0,0,Math.PI*2); ctx.fillStyle='#e8c8e0'; ctx.fill();
+    ctx.beginPath(); ctx.roundRect(35,100,110,55,8); ctx.fillStyle='#f5c8d8'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(90,100,55,10,0,0,Math.PI*2); ctx.fillStyle='#fde8f4'; ctx.fill();
+    for(var d=0;d<8;d++){ctx.beginPath();ctx.arc(43+d*14,106,5,0,Math.PI*2);ctx.fillStyle='#fde8f4';ctx.fill();}
+    var sc=['#c39bd3','#f0a0b8','#a8d8ea','#f7dc6f','#82e0aa'];
+    for(var i=0;i<18;i++){ctx.save();ctx.translate(42+Math.random()*96,110+Math.random()*38);ctx.rotate(Math.random()*Math.PI);ctx.beginPath();ctx.roundRect(-4,-1.5,8,3,2);ctx.fillStyle=sc[Math.floor(Math.random()*sc.length)];ctx.fill();ctx.restore();}
+    [65,90,115].forEach(function(cx){
+      ctx.beginPath();ctx.roundRect(cx-4,72,8,28,2);ctx.fillStyle='#c39bd3';ctx.fill();
+      ctx.beginPath();ctx.ellipse(cx,68,4,7,0,0,Math.PI*2);ctx.fillStyle='#f9c74f';ctx.fill();
+      ctx.beginPath();ctx.ellipse(cx,68,2,4,0,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+    });
+  }
+
+  // AUDIO PLAYER
+  var currentPlaying = null;
+  var progressTimers = {};
+
+  function fmtTime(s) {
+    var m = Math.floor(s/60);
+    var sec = Math.floor(s%60);
+    return m + ':' + (sec<10?'0':'')+sec;
+  }
+
+  function stopAudio(n) {
+    var audio = document.getElementById('audio'+n);
+    var btn = document.getElementById('btn'+n);
+    var bar = document.getElementById('bar'+n);
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    if (btn) { btn.textContent = '▶'; btn.classList.remove('playing'); }
+    if (bar) bar.classList.remove('show');
+    if (progressTimers[n]) { clearInterval(progressTimers[n]); delete progressTimers[n]; }
+    var fillEl = document.getElementById('fill'+n);
+    if (fillEl) fillEl.style.width = '0%';
+    var curEl = document.getElementById('cur'+n);
+    if (curEl) curEl.textContent = '0:00';
+  }
+
+  window.togglePlay = function(n) {
+    var audio = document.getElementById('audio'+n);
+    var btn = document.getElementById('btn'+n);
+    var bar = document.getElementById('bar'+n);
+    if (!audio) return;
+
+    // If this one is already playing, pause it
+    if (currentPlaying === n && !audio.paused) {
+      audio.pause();
+      btn.textContent = '▶'; btn.classList.remove('playing');
+      if (progressTimers[n]) { clearInterval(progressTimers[n]); delete progressTimers[n]; }
+      currentPlaying = null;
+      return;
+    }
+
+    // Stop whichever was playing before
+    if (currentPlaying && currentPlaying !== n) stopAudio(currentPlaying);
+    currentPlaying = n;
+
+    // Set duration label once metadata loads
+    audio.addEventListener('loadedmetadata', function() {
+      var durEl = document.getElementById('dur'+n);
+      if (durEl) durEl.textContent = fmtTime(audio.duration);
+    }, {once:true});
+
+    audio.play().then(function() {
+      btn.textContent = '⏸'; btn.classList.add('playing');
+      bar.classList.add('show');
+      // Update progress
+      progressTimers[n] = setInterval(function() {
+        if (audio.paused || audio.ended) { clearInterval(progressTimers[n]); return; }
+        var pct = audio.duration ? (audio.currentTime / audio.duration * 100) : 0;
+        document.getElementById('fill'+n).style.width = pct + '%';
+        document.getElementById('cur'+n).textContent = fmtTime(audio.currentTime);
+        if (audio.ended) { stopAudio(n); currentPlaying = null; }
+      }, 500);
+    }).catch(function() {
+      btn.textContent = '▶'; btn.classList.remove('playing');
+      alert('Could not play the file. Make sure voice' + n + '.mp3 is in the same folder as this HTML file.');
+    });
+
+    // Auto-stop when done
+    audio.onended = function() { stopAudio(n); currentPlaying = null; };
+  };
+
+  window.seekAudio = function(n, e) {
+    var audio = document.getElementById('audio'+n);
+    if (!audio || !audio.duration) return;
+    var bar = e.currentTarget;
+    var rect = bar.getBoundingClientRect();
+    var ratio = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = ratio * audio.duration;
+    document.getElementById('fill'+n).style.width = (ratio*100) + '%';
+    document.getElementById('cur'+n).textContent = fmtTime(audio.currentTime);
+  };
+
+  // CONFETTI
+  var confSymbols = ['✨','🎀','💜','🎊','🌸','💫','⭐'];
+  function launchConfetti() {
+    for (var i=0;i<28;i++) {
+      (function(idx){
+        setTimeout(function(){
+          var el=document.createElement('span');
+          el.className='confetti-piece';
+          el.textContent=confSymbols[Math.floor(Math.random()*confSymbols.length)];
+          el.style.left=(Math.random()*100)+'vw';
+          el.style.top='-20px';
+          el.style.fontSize=(0.9+Math.random()*0.8)+'rem';
+          el.style.animationDelay=(Math.random()*0.4)+'s';
+          document.body.appendChild(el);
+          setTimeout(function(){el.remove();},3500);
+        },idx*70);
+      })(i);
+    }
+  }
+
+  // SEAL
+  window.sealIt = function() {
+    launchConfetti();
+    setTimeout(function(){ document.getElementById('sealedOverlay').classList.add('show'); }, 700);
+  };
+})();
+</script>
+</body>
+</html>
